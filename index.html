@@ -1,0 +1,102 @@
+import React from "react"; import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from "react-router-dom";
+
+// Multi-page Fake-CTF Website (Safe, UI-only) // - Single-file React app using react-router for multiple pages // - Strictly educational / puzzle UI only. No real exploits or networking. // - Pages: Home, Challenges (list + detail), Fake Terminal Lab, Walkthroughs (theory), Leaderboard (local), About // - To run: Put this file in a React app (e.g. Vite or CRA) as src/App.jsx. Tailwind optional.
+
+export default function App() { return ( <Router> <div className="min-h-screen bg-gray-50 font-sans"> <Header /> <div className="max-w-6xl mx-auto p-6 grid grid-cols-1 md:grid-cols-4 gap-6"> <Sidebar /> <main className="md:col-span-3"> <Routes> <Route path="/" element={<Home />} /> <Route path="/challenges" element={<Challenges />} /> <Route path="/challenge/:id" element={<ChallengeDetail />} /> <Route path="/lab" element={<Lab />} /> <Route path="/walkthroughs" element={<Walkthroughs />} /> <Route path="/leaderboard" element={<Leaderboard />} /> <Route path="/about" element={<About />} /> </Routes> </main> </div> </div> </Router> ); }
+
+function Header() { return ( <header className="bg-white shadow"> <div className="max-w-6xl mx-auto p-4 flex justify-between items-center"> <Link to="/" className="font-bold text-xl">Fake-CTF (Multi-Page)</Link> <nav className="space-x-3 text-sm text-gray-600"> <Link to="/">Home</Link> <Link to="/challenges">Challenges</Link> <Link to="/lab">Lab</Link> <Link to="/walkthroughs">Walkthroughs</Link> <Link to="/leaderboard">Leaderboard</Link> <Link to="/about">About</Link> </nav> </div> </header> ); }
+
+function Sidebar() { return ( <aside className="bg-white p-4 rounded-2xl shadow md:sticky md:top-6"> <h3 className="font-semibold mb-2">Menu Cepat</h3> <ul className="space-y-2 text-sm text-gray-700"> <li><Link to="/challenges" className="block px-2 py-1 rounded hover:bg-gray-50">Daftar Challenges</Link></li> <li><Link to="/lab" className="block px-2 py-1 rounded hover:bg-gray-50">Terminal Lab (palsu)</Link></li> <li><Link to="/walkthroughs" className="block px-2 py-1 rounded hover:bg-gray-50">Teori & Walkthrough</Link></li> <li><Link to="/leaderboard" className="block px-2 py-1 rounded hover:bg-gray-50">Leaderboard Lokal</Link></li> </ul> <div className="mt-4 text-xs text-gray-500">Catatan: Situs ini hanya untuk edukasi & hiburan. Jangan gunakan untuk merugikan.</div> </aside> ); }
+
+// ---------- Pages ----------
+
+function Home() { return ( <section className="bg-white p-6 rounded-2xl shadow"> <h2 className="text-2xl font-semibold mb-2">Selamat datang di Fake-CTF Multi-Page</h2> <p className="text-gray-700 mb-4">Platform ini meniru lingkungan CTF untuk belajar teknik berpikir, teka-teki kriptografi sederhana, dan simulasi terminal — semuanya aman dan non-eksploit.</p>
+
+<div className="grid md:grid-cols-3 gap-4">
+    <Card title="Challenges" desc="Kumpulan teka-teki beragam (Web, Crypto, Forensics)" link="/challenges" />
+    <Card title="Lab Terminal" desc="Terminal palsu untuk bereksperimen dengan perintah UI" link="/lab" />
+    <Card title="Walkthroughs" desc="Bacaan teori singkat dan solusi edukatif" link="/walkthroughs" />
+  </div>
+</section>
+
+); }
+
+function Card({ title, desc, link }) { return ( <div className="p-4 border rounded"> <h4 className="font-semibold">{title}</h4> <p className="text-sm text-gray-600">{desc}</p> <div className="mt-3"> <Link to={link} className="px-3 py-1 rounded bg-indigo-50 text-indigo-700 text-sm">Buka</Link> </div> </div> ); }
+
+// Challenges data (safe puzzles only) const CHALLENGES = [ { id: 'c1', title: 'View Source Flag', category: 'web', diff: 'easy', hint: 'Periksa komentar di file JS atau HTML', solution: 'FLAG{view-source-fun}', descr: 'Flag diselipkan di komentar sumber.' }, { id: 'c2', title: 'ROT13 Puzzle', category: 'crypto', diff: 'easy', hint: 'Gunakan rot13 pada kata yang diberikan', solution: 'FLAG{ebg13-quiz}', descr: 'Teka-teki substitusi sederhana.' }, { id: 'c3', title: 'Image Forensics (simulasi)', category: 'forensics', diff: 'medium', hint: 'Periksa metadata yang disediakan (simulated)', solution: 'FLAG{meta-fun}', descr: 'Simulasi ekstraksi informasi dari file.' }, { id: 'c4', title: 'Terminal Challenge', category: 'misc', diff: 'easy', hint: "Perintah 'help' di lab memberi petunjuk", solution: 'FLAG{terminal-safe}', descr: 'Gunakan terminal palsu dalam Lab.' } ];
+
+function Challenges() { return ( <section className="bg-white p-6 rounded-2xl shadow"> <h3 className="text-xl font-semibold mb-3">Daftar Challenges</h3> <div className="space-y-3"> {CHALLENGES.map(c => ( <div key={c.id} className="p-3 border rounded flex justify-between items-center"> <div> <div className="font-semibold">{c.title} <span className="text-xs text-gray-500">[{c.diff}]</span></div> <div className="text-sm text-gray-600">{c.descr}</div> </div> <div className="flex gap-2"> <Link to={/challenge/${c.id}} className="px-3 py-1 rounded border text-sm">Buka</Link> <button onClick={() => navigator.clipboard?.writeText(c.hint)} className="px-3 py-1 rounded text-sm">Salin Hint</button> </div> </div> ))} </div> </section> ); }
+
+function ChallengeDetail() { const navigate = useNavigate(); const id = window.location.pathname.split('/').pop(); const challenge = CHALLENGES.find(c => c.id === id) || CHALLENGES[0];
+
+return ( <section className="bg-white p-6 rounded-2xl shadow"> <div className="flex justify-between items-start"> <div> <h3 className="text-xl font-semibold">{challenge.title}</h3> <div className="text-sm text-gray-600">Kategori: {challenge.category} • Kesulitan: {challenge.diff}</div> </div> <div className="text-sm text-gray-500">ID: {challenge.id}</div> </div>
+
+<div className="mt-4 text-gray-700">
+    <p>{challenge.descr}</p>
+    <div className="mt-3">
+      <strong>Petunjuk singkat:</strong>
+      <div className="mt-2 p-3 bg-gray-50 rounded text-sm">{challenge.hint}</div>
+    </div>
+
+    <div className="mt-4 flex gap-2">
+      <button onClick={() => { navigator.clipboard?.writeText(challenge.solution); alert('Solusi disalin ke clipboard (untuk demo).') }} className="px-3 py-1 rounded bg-indigo-600 text-white">Salin Solusi (demo)</button>
+      <button onClick={() => navigate('/challenges')} className="px-3 py-1 rounded border">Kembali</button>
+    </div>
+
+    <div className="mt-6 text-xs text-gray-500">Solusi ditampilkan untuk tujuan pembelajaran — ini bukan eksploit nyata.</div>
+  </div>
+</section>
+
+); }
+
+// Lab: fake terminal + small sandboxed widgets function Lab() { return ( <section className="bg-white p-6 rounded-2xl shadow"> <h3 className="text-xl font-semibold">Terminal Lab (palsu)</h3> <p className="text-sm text-gray-600">Terminal ini hanya UI — perintah tidak beraksi pada sistem nyata.</p> <div className="mt-4 grid md:grid-cols-2 gap-4"> <FakeTerminal /> <SandboxWidgets /> </div> </section> ); }
+
+function FakeTerminal() { const [lines, setLines] = React.useState(["Welcome to the Fake Terminal Lab! Type 'help' for commands."]); const [cmd, setCmd] = React.useState('');
+
+function append(l){ setLines(s => [...s, l]); } function run(c){ append($ ${c}); const t = c.trim().toLowerCase(); if(!t) return; if(t === 'help') append('Commands: help, whoami, ls, cat readme, flag-id'); else if(t === 'whoami') append('you: curious-trainee (fake)'); else if(t === 'ls') append('readme.txt  hints/  secret.txt (simulated)'); else if(t.startsWith('cat')) append('This is a simulated file viewer. No real files accessed.'); else if(t === 'flag-id') append('No real flags. Use challenges page for demo flags.'); else append('Unknown command. Type help.'); }
+
+return ( <div className="bg-black text-green-200 p-3 rounded font-mono"> <div className="h-48 overflow-auto p-2 whitespace-pre-wrap">{lines.join(' ')}</div> <form onSubmit={e => { e.preventDefault(); run(cmd); setCmd(''); }} className="mt-2 flex gap-2"> <span className="self-center">$</span> <input className="flex-1 bg-black outline-none" value={cmd} onChange={e=>setCmd(e.target.value)} placeholder="ketik perintah" /> <button className="px-2 py-1 rounded bg-indigo-600 text-white">Run</button> </form> </div> ); }
+
+function SandboxWidgets(){ return ( <div className="p-3 border rounded space-y-3"> <div> <h4 className="font-semibold">Hex / Text Converter</h4> <HexConverter /> </div> <div> <h4 className="font-semibold">Simple ROT13</h4> <Rot13Widget /> </div> </div> ); }
+
+function HexConverter(){ const [text, setText] = React.useState('hello'); const encode = () => { return Array.from(text).map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join(' '); } return ( <div> <input value={text} onChange={e=>setText(e.target.value)} className="w-full p-1 border rounded" /> <div className="mt-2 text-xs text-gray-600">Hex: <span className="font-mono">{encode()}</span></div> </div> ); }
+
+function Rot13Widget(){ const [input, setInput] = React.useState('sebastian'); const rot13 = s => s.replace(/[a-zA-Z]/g, c => String.fromCharCode((c<='Z'?65:97) + ( (c.charCodeAt(0) - (c<='Z'?65:97) + 13) % 26 )) ); return ( <div> <input value={input} onChange={e=>setInput(e.target.value)} className="w-full p-1 border rounded" /> <div className="mt-2 text-xs">Result: <span className="font-mono">{rot13(input)}</span></div> </div> ); }
+
+function Walkthroughs(){ return ( <section className="bg-white p-6 rounded-2xl shadow"> <h3 className="text-xl font-semibold">Walkthroughs & Materi Singkat</h3> <article className="mt-3"> <h4 className="font-semibold">Etika dan Keamanan</h4> <p className="text-sm text-gray-700">Jika menemukan kerentanan di dunia nyata: jangan mengeksploitasi. Laporkan ke pemilik sistem atau program bug bounty yang relevan.</p> </article>
+
+<article className="mt-4">
+    <h4 className="font-semibold">Teknik yang Aman untuk Dipelajari</h4>
+    <ul className="list-disc list-inside text-sm text-gray-700">
+      <li>Basic cryptography (ROT13, Caesar cipher)</li>
+      <li>Forensics basics (metadata, file headers) — simulated only</li>
+      <li>Web logic puzzles (reading source, understanding JS) — non-destructive</li>
+    </ul>
+  </article>
+</section>
+
+); }
+
+function Leaderboard(){ const [board, setBoard] = React.useState(() => { try { return JSON.parse(localStorage.getItem('fakectf_board')||'[]'); } catch(e){ return []; } }); const [name, setName] = React.useState('anon'); const add = () => { const entry = { name, score: Math.floor(Math.random()*100), time: new Date().toISOString() }; const next = [entry, ...board].slice(0,20); setBoard(next); localStorage.setItem('fakectf_board', JSON.stringify(next)); }
+
+return ( <section className="bg-white p-6 rounded-2xl shadow"> <h3 className="text-xl font-semibold">Leaderboard Lokal (demo)</h3> <p className="text-sm text-gray-600">Leaderboard tersimpan di browser (localStorage) untuk demo—tidak ada server.</p> <div className="mt-3 flex gap-2"> <input value={name} onChange={e=>setName(e.target.value)} className="p-1 border rounded" /> <button onClick={add} className="px-3 py-1 rounded bg-indigo-600 text-white">Tambah Entry Demo</button> </div>
+
+<div className="mt-4">
+    {board.length === 0 ? <div className="text-sm text-gray-500">Belum ada entry.</div> : (
+      <ol className="space-y-2">
+        {board.map((b,i)=> (
+          <li key={i} className="p-2 border rounded flex justify-between items-center">
+            <div><div className="font-semibold">{b.name}</div><div className="text-xs text-gray-500">{new Date(b.time).toLocaleString()}</div></div>
+            <div className="font-mono">{b.score}</div>
+          </li>
+        ))}
+      </ol>
+    )}
+  </div>
+</section>
+
+); }
+
+function About(){ return ( <section className="bg-white p-6 rounded-2xl shadow"> <h3 className="text-xl font-semibold">Tentang Situs Ini</h3> <p className="text-sm text-gray-700 mt-2">Situs ini dibuat sebagai permainan edukatif — meniru pengalaman CTF tanpa merusak atau mengeksploitasi sistem nyata. Semua mekanik hanya di browser.</p> <div className="mt-3 text-xs text-gray-500">HIDDEN FLAG (safe demo): FLAG{multi-page-fun}</div> </section> ); }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
